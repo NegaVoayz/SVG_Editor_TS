@@ -3,6 +3,7 @@ import type { Element } from "../model/node/index.js";
 import type { Vid } from "../model/store/hiveState.js";
 import type { NodeRef } from "../protocol/NodeRef.js";
 import type { CreateIntent } from "../protocol/cmd/Create.js";
+import type { ParsedSvg } from "../io/SvgReader.js";
 
 export class ProviderParseError extends Error {
   public constructor(message: string) {
@@ -20,6 +21,13 @@ export abstract class ShapeProvider {
     parent: NodeRef,
     parentNamed: boolean,
   ): CreateIntent;
+
+  public validate?(parsed: ParsedSvg): void;
+
+  public ownsRequiredChild?(
+    document: Document,
+    child: Vid,
+  ): boolean;
 }
 
 export interface CompositeShapeProvider {

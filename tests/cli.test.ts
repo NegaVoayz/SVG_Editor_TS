@@ -581,8 +581,10 @@ describe("CLI behaviour", () => {
       "utf8",
     );
     const output = run(`read ${path}; set b content "x"; set b fill red`);
-    expect(output).toContain("error: composite b has no label child");
-    expect(output).toContain("g#b updated: fill=red");
+    expect(output).toContain(
+      "error: cannot parse SVG: composite b has no label child",
+    );
+    expect(output).not.toContain("b updated");
 
     const noOutline = join(directory, "missing-outline.svg");
     writeFileSync(
@@ -591,7 +593,7 @@ describe("CLI behaviour", () => {
       "utf8",
     );
     expect(run(`read ${noOutline}; set o fill red`)).toContain(
-      "error: composite o has no rect child",
+      "error: cannot parse SVG: composite o has no rect child",
     );
   });
 

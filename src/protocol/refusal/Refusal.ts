@@ -18,6 +18,7 @@ export type RefusalReason =
   | "cannot-ungroup-non-container"
   | "cannot-ungroup-composite-shape"
   | "composite-missing-child"
+  | "required-composite-child"
   | "cannot-group-into-own-descendant"
   | "cannot-add-to-own-descendant"
   | "cannot-group-top-level-container"
@@ -148,6 +149,12 @@ export class CompositeMissingChild extends RefusalBase {
     public readonly node: NodeRef,
     public readonly child: string,
   ) {
+    super();
+  }
+}
+export class RequiredCompositeChild extends RefusalBase {
+  public readonly reason = "required-composite-child";
+  public constructor(public readonly node: NodeRef) {
     super();
   }
 }
@@ -287,6 +294,7 @@ export type Refusal =
   | CannotUngroupNonContainer
   | CannotUngroupCompositeShape
   | CompositeMissingChild
+  | RequiredCompositeChild
   | CannotGroupIntoOwnDescendant
   | CannotAddToOwnDescendant
   | CannotGroupTopLevelContainer

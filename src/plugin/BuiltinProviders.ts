@@ -1,5 +1,6 @@
 import {
   Group,
+  isElementNode,
   PlainTextNode,
   Polygon,
   Rect,
@@ -28,6 +29,8 @@ import {
 import { ProviderParseError, ShapeProvider } from "./ShapeProvider.js";
 import type { CompositeShapeProvider } from "./ShapeProvider.js";
 import type { Document } from "../model/document/Document.js";
+import type { ParsedNode, ParsedSvg } from "../io/SvgReader.js";
+import { SvgReadError } from "../io/SvgReader.js";
 import type { Element } from "../model/node/index.js";
 import type { Vid } from "../model/store/hiveState.js";
 
@@ -310,6 +313,71 @@ export class BoxProvider
     return node.elementName === "g"
       ? (document.find(`${node.id}-label`) ?? null)
       : null;
+  }
+
+  public override validate(parsed: ParsedSvg): void {
+    const visit = (current: ParsedNode): void => {
+      if (
+        isElementNode(current.node) &&
+        current.node.elementName === "g" &&
+        current.node.dataKind === "box"
+      ) {
+        const id = current.node.id;
+        const outline = current.children.find(
+          (child) =>
+            isElementNode(child.node) &&
+            child.node.id === `${id}-rect`,
+        );
+        const label = current.children.find(
+          (child) =>
+            isElementNode(child.node) &&
+            child.node.id === `${id}-label`,
+        );
+        if (
+          outline === undefined ||
+          !isElementNode(outline.node) ||
+          outline.node.elementName !== "rect"
+        ) {
+          throw new SvgReadError(`composite ${id} has no rect child`);
+        }
+        if (
+          label === undefined ||
+          !isElementNode(label.node) ||
+          label.node.elementName !== "text"
+        ) {
+          throw new SvgReadError(`composite ${id} has no label child`);
+        }
+        if (
+          !label.children.some(
+            (child) => child.node instanceof PlainTextNode,
+          )
+        ) {
+          throw new SvgReadError(`composite ${id} label has no text child`);
+        }
+      }
+      for (const child of current.children) {
+        visit(child);
+      }
+    };
+    visit(parsed.root);
+  }
+
+  public override ownsRequiredChild(
+    document: Document,
+    child: Vid,
+  ): boolean {
+    const parent = document.parent(child);
+    const node = document.node(child);
+    if (parent === undefined || node === undefined || !isElementNode(node)) {
+      return false;
+    }
+    const parentNode = document.node(parent);
+    return (
+      parentNode !== undefined &&
+      isElementNode(parentNode) &&
+      this.matches(parentNode) &&
+      [parentNode.id + "-rect", parentNode.id + "-label"].includes(node.id)
+    );
   }
 }
 

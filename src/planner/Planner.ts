@@ -1,5 +1,6 @@
 import type { Editor } from "../editor/Editor.js";
 import type { Document } from "../model/document/Document.js";
+import type { SvgReadValidator } from "../io/SvgReader.js";
 import { ElementNode, Svg, type Node } from "../model/node/index.js";
 import { TreeQuery } from "../model/query/TreeQuery.js";
 import type {
@@ -71,6 +72,7 @@ export class Planner implements CommandContext {
   public constructor(
     private readonly document: Document,
     private readonly editor: Editor,
+    private readonly validators: readonly SvgReadValidator[] = [],
   ) {
     this.query = new TreeQuery(document);
   }
@@ -171,7 +173,7 @@ export class Planner implements CommandContext {
   }
 
   public read(command: Read): Outcome {
-    const status = this.document.open(command.path);
+    const status = this.document.open(command.path, this.validators);
     if (!status.ok) {
       return Outcome.refused(
         Kind.Context,

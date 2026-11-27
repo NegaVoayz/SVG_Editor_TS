@@ -92,7 +92,11 @@ export class Session {
       shapes,
       this.pluginHost.registeredAttributeHandlers(),
     );
-    this.planner = new Planner(this.document, this.editor);
+    this.planner = new Planner(
+      this.document,
+      this.editor,
+      shapes.validators(),
+    );
     this.parser = new IntentParser(
       shapes,
       options.moveDefaultsToTransform ??

@@ -46,6 +46,7 @@ import {
   NoDocument,
   NotContainer,
   ReservedId,
+  RequiredCompositeChild,
   RootCannotBeErased,
   RootHasNoSiblings,
 } from "../protocol/refusal/Refusal.js";
@@ -67,6 +68,12 @@ export class StructureService {
     }
     if (id === this.document.root()) {
       return Outcome.refused(Kind.Change, new RootCannotBeErased());
+    }
+    if (this.shapes.ownsRequiredChild(this.document, id)) {
+      return Outcome.refused(
+        Kind.Change,
+        new RequiredCompositeChild(command.node),
+      );
     }
     const event = new Deleted(
       this.naming.node(id),
@@ -100,6 +107,12 @@ export class StructureService {
       return Outcome.refused(
         Kind.Change,
         new CannotAddToOwnDescendant(command.node),
+      );
+    }
+    if (this.shapes.ownsRequiredChild(this.document, node)) {
+      return Outcome.refused(
+        Kind.Change,
+        new RequiredCompositeChild(command.node),
       );
     }
     const event = new AddedTo(
@@ -199,6 +212,12 @@ export class StructureService {
         return Outcome.refused(
           Kind.Change,
           new DuplicateGroupMember(reference),
+        );
+      }
+      if (this.shapes.ownsRequiredChild(this.document, id)) {
+        return Outcome.refused(
+          Kind.Change,
+          new RequiredCompositeChild(reference),
         );
       }
       members.push(id);

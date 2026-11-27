@@ -42,6 +42,8 @@ export class RefusalRenderer {
         return `error: cannot ungroup composite shape: ${value.node.display}`;
       case "composite-missing-child":
         return `error: composite ${value.node.display} has no ${value.child} child`;
+      case "required-composite-child":
+        return `error: required composite child cannot be moved or removed: ${value.node.display}`;
       case "cannot-group-into-own-descendant":
         return `error: cannot group a container into its own descendant: ${value.node.display}`;
       case "cannot-add-to-own-descendant":

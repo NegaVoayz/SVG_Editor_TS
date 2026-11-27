@@ -1,6 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-import type { AssignedId } from "../../io/SvgReader.js";
+import type {
+  AssignedId,
+  SvgReadValidator,
+} from "../../io/SvgReader.js";
 import { SvgReader, SvgReadError } from "../../io/SvgReader.js";
 import { SvgLoader } from "../../io/Loader.js";
 import { SvgSerializer } from "../../io/SvgSerializer.js";
@@ -185,7 +188,10 @@ export class Document {
     }
   }
 
-  public open(path: string): OpenStatus {
+  public open(
+    path: string,
+    validators: readonly SvgReadValidator[] = [],
+  ): OpenStatus {
     let source: string;
     try {
       source = readFileSync(path, "utf8");
@@ -196,6 +202,9 @@ export class Document {
     let parsed;
     try {
       parsed = new SvgReader().read(source);
+      for (const validator of validators) {
+        validator.validate(parsed);
+      }
     } catch (error: unknown) {
       return {
         ok: false,

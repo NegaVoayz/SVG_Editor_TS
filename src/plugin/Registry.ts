@@ -4,6 +4,9 @@ import {
   type CompositeShapeProvider,
 } from "./ShapeProvider.js";
 import type { Element } from "../model/node/index.js";
+import type { Document } from "../model/document/Document.js";
+import type { Vid } from "../model/store/hiveState.js";
+import type { SvgReadValidator } from "../io/SvgReader.js";
 import type { ShapeProvider } from "./ShapeProvider.js";
 
 export class ShapeRegistry {
@@ -34,6 +37,19 @@ export class ShapeRegistry {
 
   public allProviders(): readonly ShapeProvider[] {
     return [...this.providers.values()];
+  }
+
+  public validators(): readonly SvgReadValidator[] {
+    return this.allProviders().filter(
+      (provider): provider is ShapeProvider & SvgReadValidator =>
+        provider.validate !== undefined,
+    );
+  }
+
+  public ownsRequiredChild(document: Document, child: Vid): boolean {
+    return this.allProviders().some((provider) =>
+      provider.ownsRequiredChild?.(document, child) ?? false,
+    );
   }
 
   public providerFor(

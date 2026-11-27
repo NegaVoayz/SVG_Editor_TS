@@ -34,6 +34,10 @@ export class ParsedSvg {
   ) {}
 }
 
+export interface SvgReadValidator {
+  validate(parsed: ParsedSvg): void;
+}
+
 function whitespaceOnly(text: string): boolean {
   return text.trim() === "";
 }

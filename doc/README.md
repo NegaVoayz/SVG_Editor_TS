@@ -3,6 +3,33 @@
 This document is the Phase 2 index for the TypeScript CLI. The VSCode
 extension part is intentionally out of scope.
 
+## Twin-project context
+
+This CLI is the TypeScript twin of the neighbouring C++ SVG editor. Both implement
+the same functional contract with comparable module boundaries, while the TypeScript
+side is organized around classes, interfaces, registries, visitors, and a Unit of Work.
+The C++ side leans on closed sum types, compile-time intent catalogs, and functional
+plugin callbacks.
+
+The C++ implementation supplied executable precedents and behaviour used as an oracle
+during TypeScript development. Phase 1 records that relationship in `docs/OopPlan.md`;
+Phase 2 follows it while adapting the design to ESM modules, JSON composition, and the
+OOP model in this repository.
+
+| Contract area | C++ implementation | TypeScript implementation |
+| --- | --- | --- |
+| Plugin loading | DLL ABI plus exported registration functions | `PluginHost` plus ESM `PluginDefinition` modules |
+| Commands | Read, write, and one-shot callbacks over closed IR | `CommandPlugin.execute()` over CLI arguments and `Document` |
+| Shapes and box | Data descriptors, projectors, and typed operation handlers | `ShapeProvider`, `AttributeHandler`, and `TreeDecorator` objects |
+| Attribute edits | `Set<Field>` through typed `IntentFlow` | `AttributeHandler` inside one `UnitOfWork` |
+| Dirty labels | `HasChanged` read intent plus a brief generator | MVCC row versions plus a tree decorator |
+| `stats` | Projected tree rows in a fixed kind order | `TreeQuery` traversal in first-seen kind order |
+| `dir` | Core `ListDirectory` intent through FileSystem | Plugin command through a `DirectoryReader` port |
+
+AI planning and implementation were used, but the resulting contract and architecture
+were formed against the existing twin implementation, shared requirements, and recorded
+oracle behaviour. The differences above are the TypeScript-specific design responses.
+
 ## Extension-point checklist
 
 | Extension point | Core interface | Implementations | Core call site | Default when absent | Failure contract |

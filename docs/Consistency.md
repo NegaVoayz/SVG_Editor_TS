@@ -1,6 +1,6 @@
 # 一致性自查报告
 
-由 `node docs/check_docs.mjs --write` 生成。输入指纹为 `cd7ed8be313e`；默认执行只校验本报告，不重写文件。
+由 `node docs/check_docs.mjs --write` 生成。输入指纹为 `56cb09e246a1`；默认执行只校验本报告，不重写文件。
 
 ## 重算统计
 

@@ -19,7 +19,10 @@ import { Tokenizer } from "./Tokenizer.js";
 
 export const VERSION = "0.1";
 
-export function usage(plugins: readonly CommandPlugin[] = []): string {
+export function usage(
+  plugins: readonly CommandPlugin[] = [],
+  shapes: readonly string[] = [],
+): string {
   const lines = [
     "  view     tree [id]              the tree, the whole document by default",
     "           show <id>              one element's attributes and parent",
@@ -29,7 +32,7 @@ export function usage(plugins: readonly CommandPlugin[] = []): string {
     "           help                   this list",
     "           exit | quit            leave the editor",
     "  change   create <kind> <id> [values] [in <gid>]",
-    "             rect | circle | ellipse | line | polygon | text | g | box",
+    `             ${shapes.join(" | ")}`,
     "           delete <id>            the node and its descendants",
     "           move <id> <dx> <dy> [transform|params] [cascade|restrict]",
     "           scale <id> <factor> [transform|params] [cascade|restrict]",
@@ -175,7 +178,10 @@ export class Session {
     }
     if (request instanceof Help) {
       return {
-        output: usage(this.pluginHost.commands()),
+        output: usage(
+          this.pluginHost.commands(),
+          this.pluginHost.shapes.kinds(),
+        ),
         ok: true,
         exited: false,
       };

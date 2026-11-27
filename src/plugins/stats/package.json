@@ -1,0 +1,13 @@
+{
+  "name": "@svg-editor-ts/plugin-stats",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "contributes": {
+    "shapes": [],
+    "commands": ["stats"],
+    "decorators": [],
+    "attributes": []
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@svg-editor-ts/plugin-basic",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "contributes": {
+    "shapes": ["rect", "circle", "ellipse", "line", "text", "g", "polygon"],
+    "commands": [],
+    "decorators": [],
+    "attributes": []
+  }
+}

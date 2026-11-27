@@ -35,3 +35,4 @@ export class TreeStarPlugin implements PluginDefinition {
 }
 
 export const treeStarPlugin = new TreeStarPlugin();
+export default treeStarPlugin;

@@ -21,3 +21,4 @@ export class BasicPlugin implements PluginDefinition {
 }
 
 export const basicPlugin = new BasicPlugin();
+export default basicPlugin;

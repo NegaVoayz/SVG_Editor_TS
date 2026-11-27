@@ -359,7 +359,7 @@ export class IntentParser {
         return new Save(words[1] ?? null);
       default:
         throw new ParserFailure(
-          `error: unknown instruction "${verb}", try "help"`,
+          `error: unknown command: ${verb}`,
         );
     }
   }

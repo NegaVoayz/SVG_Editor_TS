@@ -108,3 +108,4 @@ export class BoxPlugin implements PluginDefinition {
 }
 
 export const boxPlugin = new BoxPlugin();
+export default boxPlugin;

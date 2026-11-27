@@ -8,10 +8,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-plugin-manifests.mjs",
     "check": "tsc --noEmit && eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify:assembly": "node scripts/verify-assembly.mjs",
     "cli": "npm run build --silent && node dist/cli/main.js"
   },
   "devDependencies": {

@@ -359,7 +359,7 @@ describe("CLI behaviour", () => {
   it("fails an unknown instruction", () => {
     const result = new Session().run("frobnicate");
     expect(result.ok).toBe(false);
-    expect(result.output).toContain("unknown instruction");
+    expect(result.output).toBe("error: unknown command: frobnicate");
   });
 
   it("restricts a container edit to its transform", () => {

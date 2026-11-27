@@ -34,3 +34,4 @@ export class BoxLabelPlugin implements PluginDefinition {
 }
 
 export const boxLabelPlugin = new BoxLabelPlugin();
+export default boxLabelPlugin;

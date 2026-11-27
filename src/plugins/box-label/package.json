@@ -1,0 +1,13 @@
+{
+  "name": "@svg-editor-ts/plugin-box-label",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "contributes": {
+    "shapes": [],
+    "commands": [],
+    "decorators": ["box-label"],
+    "attributes": []
+  }
+}

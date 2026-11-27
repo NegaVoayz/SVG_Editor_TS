@@ -63,3 +63,4 @@ export class StatsPlugin implements PluginDefinition {
 }
 
 export const statsPlugin = new StatsPlugin();
+export default statsPlugin;

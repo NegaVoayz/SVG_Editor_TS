@@ -125,3 +125,4 @@ export class DirPlugin implements PluginDefinition {
 }
 
 export const dirPlugin = new DirPlugin();
+export default dirPlugin;

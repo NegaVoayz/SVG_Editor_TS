@@ -2,6 +2,7 @@ import { Editor } from "../editor/Editor.js";
 import { Document } from "../model/document/Document.js";
 import { Planner } from "../planner/Planner.js";
 import { createDefaultPluginHost } from "../composition/defaultPlugins.js";
+import type { CommandPlugin } from "../plugin/ExtensionPoints.js";
 import type { PluginHost } from "../plugin/PluginHost.js";
 import type { Command } from "../protocol/cmd/Command.js";
 import {
@@ -18,8 +19,8 @@ import { Tokenizer } from "./Tokenizer.js";
 
 export const VERSION = "0.1";
 
-export function usage(): string {
-  return [
+export function usage(plugins: readonly CommandPlugin[] = []): string {
+  const lines = [
     "  view     tree [id]              the tree, the whole document by default",
     "           show <id>              one element's attributes and parent",
     "           history [n]            edits around HEAD, capped at 20 by default",
@@ -43,7 +44,12 @@ export function usage(): string {
     "           save [file.svg]        write it, and the history starts over",
     "  a node is an SVG id; '/' or the reserved word 'svg' names the root",
     "  a line starting with '#' is a comment; quoted text accepts \\\" and \\\\",
-  ].join("\n");
+  ];
+  if (plugins.length > 0) {
+    lines.push("  plugins");
+    lines.push(...plugins.map((command) => command.help));
+  }
+  return lines.join("\n");
 }
 
 export interface SessionResult {
@@ -71,6 +77,7 @@ export class Session {
   public readonly pluginHost: PluginHost;
   private readonly parser: IntentParser;
   private readonly rendering: Rendering;
+  private readonly tokenizer = new Tokenizer();
   private zoomFactor = 1;
 
   public constructor(options: SessionOptions = {}) {
@@ -128,6 +135,29 @@ export class Session {
     if (line.trim() === "") {
       return { output: "", ok: true, exited: false };
     }
+    const words = this.tokenizer.tokenize(line);
+    const pluginCommand = this.pluginHost.command(words);
+    if (pluginCommand !== undefined) {
+      try {
+        return {
+          output: pluginCommand.execute(
+            words.slice(pluginCommand.name.split(" ").length),
+            { document: this.document },
+          ),
+          ok: true,
+          exited: false,
+        };
+      } catch (error: unknown) {
+        return {
+          output:
+            error instanceof Error
+              ? error.message
+              : "error: plugin command failed",
+          ok: false,
+          exited: false,
+        };
+      }
+    }
     const request: Request = this.parser.parse(line);
     if (request instanceof ParseError) {
       return {
@@ -139,7 +169,11 @@ export class Session {
       };
     }
     if (request instanceof Help) {
-      return { output: usage(), ok: true, exited: false };
+      return {
+        output: usage(this.pluginHost.commands()),
+        ok: true,
+        exited: false,
+      };
     }
     if (request instanceof Exit) {
       return { output: "", ok: true, exited: true };

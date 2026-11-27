@@ -3,12 +3,22 @@ import {
   isElementNode,
   PlainTextNode,
   Svg,
+  type Element,
   type Node,
 } from "../model/node/index.js";
 import type { Vid } from "../model/store/hiveState.js";
 import type { ShapeRegistry } from "../plugin/Registry.js";
+import type { AttributeHandler } from "../plugin/ExtensionPoints.js";
 import type { CompositeShapeProvider } from "../plugin/ShapeProvider.js";
-import type { AttributeCommand } from "../protocol/attr/AttributeCommand.js";
+import {
+  AttributeCommand,
+  type RawAttributeCommand,
+} from "../protocol/attr/AttributeCommand.js";
+import {
+  ATTRIBUTES,
+  AttributeParseError,
+} from "../protocol/attr/spec.js";
+import { SvgIdRef } from "../protocol/NodeRef.js";
 import {
   AttributeSet,
   CompositeContentSet,
@@ -18,6 +28,7 @@ import {
 import { Kind } from "../protocol/Kind.js";
 import { Outcome } from "../protocol/Outcome.js";
 import {
+  AmbiguousAttributeHandler,
   CompositeMissingChild,
   InternalError,
   MissingShape,
@@ -37,7 +48,91 @@ export class AttributeWriter {
     private readonly history: History,
     private readonly naming: NodeNaming,
     private readonly shapes: ShapeRegistry,
+    private readonly handlers: readonly AttributeHandler[] = [],
   ) {}
+
+  public applyRaw(command: RawAttributeCommand): Outcome {
+    const eagerSpec = ATTRIBUTES[command.attributeName];
+    if (eagerSpec !== undefined) {
+      try {
+        eagerSpec.parse(command.rawValue);
+      } catch (error: unknown) {
+        if (error instanceof AttributeParseError) {
+          throw new Error(`error: ${error.message}`);
+        }
+        throw error;
+      }
+    }
+    const id = command.target.resolve(this.document);
+    if (id === undefined) {
+      return Outcome.refused(
+        Kind.Change,
+        this.document.hasDocument()
+          ? new MissingShape(command.target)
+          : new NoDocument(),
+      );
+    }
+    const source = this.document.node(id);
+    if (source === undefined) {
+      return Outcome.refused(Kind.Change, new InternalError());
+    }
+    if (isElementNode(source)) {
+      const matching = this.handlers.filter((handler) =>
+        handler.handles(source, command.attributeName),
+      );
+      if (matching.length > 1) {
+        return Outcome.refused(
+          Kind.Change,
+          new AmbiguousAttributeHandler(
+            command.attributeName,
+            matching.map((handler) => handler.name),
+          ),
+        );
+      }
+      const handler = matching[0];
+      if (handler !== undefined) {
+        return this.applyHandler(
+          id,
+          source,
+          command.attributeName,
+          command.rawValue,
+          handler,
+        );
+      }
+    }
+
+    const attributeName =
+      command.attributeName === "label" &&
+      isElementNode(source) &&
+      ["text", "tspan", "textPath"].includes(source.elementName)
+        ? "text"
+        : command.attributeName;
+    const spec = ATTRIBUTES[attributeName];
+    if (spec === undefined) {
+      return Outcome.refused(
+        Kind.Change,
+        new UnknownAttribute(command.attributeName),
+      );
+    }
+    try {
+      return this.apply(
+        new AttributeCommand(
+          spec,
+          spec.parse(command.rawValue),
+          new SvgIdRef(
+            isElementNode(source) && source.id !== ""
+              ? source.id
+              : command.target.display,
+          ),
+        ),
+      );
+    } catch (error: unknown) {
+      if (error instanceof AttributeParseError) {
+        throw new Error(`error: ${error.message}`);
+      }
+      throw error;
+    }
+  }
 
   public apply(command: AttributeCommand): Outcome {
     const id = command.target.resolve(this.document);
@@ -280,6 +375,43 @@ export class AttributeWriter {
     } catch (error: unknown) {
       edit.rollback();
       return Outcome.refused(Kind.Change, new InternalError(String(error)));
+    }
+  }
+
+  private applyHandler(
+    id: Vid,
+    source: Element,
+    attribute: string,
+    rawValue: string,
+    handler: AttributeHandler,
+  ): Outcome {
+    const parsed = handler.parse(attribute, rawValue);
+    const edit = this.document.transaction();
+    try {
+      const event = handler.apply({
+        document: this.document,
+        nodeId: id,
+        node: source,
+        attribute,
+        value: parsed.value,
+        edit,
+      });
+      edit.commit();
+      const recorded =
+        event ??
+        new AttributeSet(
+          this.naming.node(id),
+          attribute,
+          parsed.displayValue,
+        );
+      this.history.record(recorded);
+      return Outcome.happened(Kind.Change, recorded);
+    } catch (error: unknown) {
+      edit.rollback();
+      if (error instanceof Error && error.message.startsWith("error:")) {
+        throw error;
+      }
+      return Outcome.refused(Kind.Change, new InternalError());
     }
   }
 }

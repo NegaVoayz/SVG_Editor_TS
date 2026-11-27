@@ -2,11 +2,7 @@ import type { LengthPercentage } from "../model/values/LengthPercentage.js";
 import { parseLength, parseNumber } from "../model/values/parseValues.js";
 import type { ShapeRegistry } from "../plugin/Registry.js";
 import { ProviderParseError } from "../plugin/ShapeProvider.js";
-import { AttributeCommand } from "../protocol/attr/AttributeCommand.js";
-import {
-  ATTRIBUTES,
-  AttributeParseError,
-} from "../protocol/attr/spec.js";
+import { RawAttributeCommand } from "../protocol/attr/AttributeCommand.js";
 import type { Command } from "../protocol/cmd/Command.js";
 import {
   AddTo,
@@ -414,25 +410,7 @@ export class IntentParser {
     const target = referenceOf(words[1] ?? "");
     const name = words[2] ?? "";
     const value = words[3] ?? "";
-    const command = this.attribute(name, value);
-    return command.at(target);
-  }
-
-  private attribute(name: string, value: string): AttributeCommand {
-    const spec = ATTRIBUTES[name === "label" ? "text" : name];
-    if (spec === undefined) {
-      throw new ParserFailure(
-        `error: unknown attribute: "${name}"`,
-      );
-    }
-    try {
-      return new AttributeCommand(spec, spec.parse(value));
-    } catch (error: unknown) {
-      if (error instanceof AttributeParseError) {
-        throw new ParserFailure(error.message);
-      }
-      throw error;
-    }
+    return new RawAttributeCommand(target, name, value);
   }
 }
 

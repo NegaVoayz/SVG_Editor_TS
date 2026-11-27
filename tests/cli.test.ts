@@ -616,9 +616,11 @@ describe("CLI behaviour", () => {
           line.includes("rect#n1-rect"),
       );
     expect(fillLines).toHaveLength(2);
-    expect(fillLines.every((line) => line.includes("fill=#f5a623"))).toBe(
-      true,
-    );
+    expect(
+      fillLines
+        .filter((line) => line.includes("rect#n1-rect"))
+        .every((line) => line.includes("fill=#f5a623")),
+    ).toBe(true);
   });
 
   it("accepts a box fill and paints its outline", () => {

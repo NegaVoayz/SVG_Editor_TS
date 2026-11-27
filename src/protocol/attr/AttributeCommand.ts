@@ -1,4 +1,5 @@
 import type { Element } from "../../model/node/index.js";
+import type { Vid } from "../../model/store/hiveState.js";
 import { Kind } from "../Kind.js";
 import type { NodeRef } from "../NodeRef.js";
 import { RootRef } from "../NodeRef.js";
@@ -39,6 +40,23 @@ export class AttributeCommand extends Command {
   public at(target: NodeRef): this {
     this.target = target;
     return this;
+  }
+}
+
+export class RawAttributeCommand extends Command {
+  public readonly kind = Kind.Change;
+
+  public constructor(
+    public target: NodeRef,
+    public readonly attributeName: string,
+    public readonly rawValue: string,
+    public readonly targetId: Vid | null = null,
+  ) {
+    super();
+  }
+
+  public execute(context: CommandContext): Outcome {
+    return context.setRawAttribute(this);
   }
 }
 

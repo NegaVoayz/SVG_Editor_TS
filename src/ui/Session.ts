@@ -90,6 +90,7 @@ export class Session {
       this.document,
       Number.isInteger(configured) && configured >= 0 ? configured : 20,
       shapes,
+      this.pluginHost.registeredAttributeHandlers(),
     );
     this.planner = new Planner(this.document, this.editor);
     this.parser = new IntentParser(

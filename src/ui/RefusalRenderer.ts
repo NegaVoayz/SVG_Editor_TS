@@ -26,6 +26,8 @@ export class RefusalRenderer {
         return `error: duplicate node in group: ${value.node.display}`;
       case "unknown-attribute":
         return `error: unknown attribute: ${quoteIfNeeded(value.name)}`;
+      case "ambiguous-attribute-handler":
+        return `error: attribute ${quoteIfNeeded(value.attribute)} is handled by multiple plugins: ${value.handlers.join(", ")}`;
       case "negative-dimension":
         return `error: ${quoteIfNeeded(value.attribute)} must not be negative`;
       case "non-positive-canvas":

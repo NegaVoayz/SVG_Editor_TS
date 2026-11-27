@@ -8,8 +8,12 @@ import { ElementNode } from "../model/node/ElementNode.js";
 import type { Node } from "../model/node/index.js";
 import type { Vid } from "../model/store/hiveState.js";
 import { reservedSvgId, validSvgId } from "../model/values/svgId.js";
+import type { AttributeHandler } from "../plugin/ExtensionPoints.js";
 import { ShapeRegistry } from "../plugin/Registry.js";
-import type { AttributeCommand } from "../protocol/attr/AttributeCommand.js";
+import type {
+  AttributeCommand,
+  RawAttributeCommand,
+} from "../protocol/attr/AttributeCommand.js";
 import type {
   AddTo,
   Back,
@@ -115,6 +119,7 @@ export class Editor {
     private readonly document: Document,
     defaultHistoryLimit = 20,
     shapes = new ShapeRegistry(),
+    handlers: readonly AttributeHandler[] = [],
   ) {
     this.replay = new History(document, defaultHistoryLimit);
     this.naming = new NodeNaming(document, shapes);
@@ -123,6 +128,7 @@ export class Editor {
       this.replay,
       this.naming,
       shapes,
+      handlers,
     );
     this.transforms = new TransformService(
       document,
@@ -239,6 +245,10 @@ export class Editor {
 
   public setAttribute(command: AttributeCommand): Outcome {
     return this.attributes.apply(command);
+  }
+
+  public setRawAttribute(command: RawAttributeCommand): Outcome {
+    return this.attributes.applyRaw(command);
   }
 
   public undo(): Outcome {

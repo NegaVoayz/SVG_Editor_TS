@@ -10,6 +10,7 @@ export type RefusalReason =
   | "reserved-id"
   | "duplicate-group-member"
   | "unknown-attribute"
+  | "ambiguous-attribute-handler"
   | "negative-dimension"
   | "non-positive-canvas"
   | "non-finite-value"
@@ -96,6 +97,15 @@ export class DuplicateGroupMember extends RefusalBase {
 export class UnknownAttribute extends RefusalBase {
   public readonly reason = "unknown-attribute";
   public constructor(public readonly name: string) {
+    super();
+  }
+}
+export class AmbiguousAttributeHandler extends RefusalBase {
+  public readonly reason = "ambiguous-attribute-handler";
+  public constructor(
+    public readonly attribute: string,
+    public readonly handlers: readonly string[],
+  ) {
     super();
   }
 }
@@ -269,6 +279,7 @@ export type Refusal =
   | ReservedId
   | DuplicateGroupMember
   | UnknownAttribute
+  | AmbiguousAttributeHandler
   | NegativeDimension
   | NonPositiveCanvas
   | NonFiniteValue

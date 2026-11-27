@@ -1,6 +1,9 @@
 import type { Document } from "../model/document/Document.js";
 import type { Element } from "../model/node/index.js";
+import type { Vid } from "../model/store/hiveState.js";
+import type { UnitOfWork } from "../model/uow/UnitOfWork.js";
 import type { AttributeValue } from "../protocol/attr/spec.js";
+import type { EditEvent } from "../protocol/event/EditEvent.js";
 import type { TreeRow } from "../protocol/view/View.js";
 import type { ShapeProvider } from "./ShapeProvider.js";
 
@@ -62,9 +65,11 @@ export abstract class TreeDecorator {
 
 export interface AttributeApplyContext {
   readonly document: Document;
+  readonly nodeId: Vid;
   readonly node: Element;
   readonly attribute: string;
   readonly value: AttributeValue;
+  readonly edit: UnitOfWork;
 }
 
 export class ParsedPluginAttribute {
@@ -86,7 +91,7 @@ export abstract class AttributeHandler {
 
   public abstract apply(
     context: AttributeApplyContext,
-  ): void;
+  ): EditEvent | null;
 }
 
 export interface ExtensionSnapshot {

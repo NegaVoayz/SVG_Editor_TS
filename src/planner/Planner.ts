@@ -2,7 +2,10 @@ import type { Editor } from "../editor/Editor.js";
 import type { Document } from "../model/document/Document.js";
 import { ElementNode, Svg, type Node } from "../model/node/index.js";
 import { TreeQuery } from "../model/query/TreeQuery.js";
-import type { AttributeCommand } from "../protocol/attr/AttributeCommand.js";
+import type {
+  AttributeCommand,
+  RawAttributeCommand,
+} from "../protocol/attr/AttributeCommand.js";
 import type {
   AddTo,
   Back,
@@ -114,6 +117,10 @@ export class Planner implements CommandContext {
 
   public setAttribute(command: AttributeCommand): Outcome {
     return this.editor.setAttribute(command);
+  }
+
+  public setRawAttribute(command: RawAttributeCommand): Outcome {
+    return this.editor.setRawAttribute(command);
   }
 
   public undo(): Outcome {

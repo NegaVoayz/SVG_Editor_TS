@@ -1,6 +1,6 @@
 # Phase 2 plugin metrics
 
-Generated from `final` (3f36bb19b2330570d279707fb5a0cb77d04f5e44) to `p2` (073f80c2a5a540f44fd177e945874478d4f45b09) by `node docs/metrics/generate.mjs --write`.
+Generated from `final` (3f36bb19b2330570d279707fb5a0cb77d04f5e44) to `p2` by `node docs/metrics/generate.mjs --write`.
 
 Line counts are nonblank TypeScript source lines. Complexity is a
 deterministic decision-point count produced by the TypeScript compiler AST.

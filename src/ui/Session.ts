@@ -97,7 +97,7 @@ export class Session {
       options.moveDefaultsToTransform ??
         process.env["SVG_EDITOR_MOVE_DEFAULT"] !== "params",
     );
-    this.rendering = new Rendering(shapes);
+    this.rendering = new Rendering(this.pluginHost, this.document);
   }
 
   public zoom(): number {

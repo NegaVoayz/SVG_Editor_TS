@@ -6,7 +6,8 @@ import { EventRenderer } from "./EventRenderer.js";
 import { HistoryRenderer } from "./HistoryRenderer.js";
 import { RefusalRenderer } from "./RefusalRenderer.js";
 import { TreeRenderer } from "./TreeRenderer.js";
-import type { ShapeRegistry } from "../plugin/Registry.js";
+import type { Document } from "../model/document/Document.js";
+import type { PluginHost } from "../plugin/PluginHost.js";
 
 export class Rendering {
   private readonly trees: TreeRenderer;
@@ -14,8 +15,8 @@ export class Rendering {
   private readonly refusals = new RefusalRenderer();
   private readonly histories = new HistoryRenderer(this.events);
 
-  public constructor(shapes: ShapeRegistry) {
-    this.trees = new TreeRenderer(shapes);
+  public constructor(plugins: PluginHost, document: Document) {
+    this.trees = new TreeRenderer(plugins.treeDecorators(), document);
   }
 
   public view(view: View): string {

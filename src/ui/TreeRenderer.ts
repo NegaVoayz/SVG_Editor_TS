@@ -4,7 +4,8 @@ import {
 } from "../model/node/index.js";
 import type { NodeView, TreeView } from "../protocol/view/View.js";
 import { geometryDetails } from "../editor/shape/DetailsVisitor.js";
-import type { ShapeRegistry } from "../plugin/Registry.js";
+import type { Document } from "../model/document/Document.js";
+import type { Decoration, TreeDecorator } from "../plugin/ExtensionPoints.js";
 
 export function quoteIfNeeded(text: string): string {
   return /[\s"\\]/u.test(text) || text === ""
@@ -57,7 +58,10 @@ export function nodeDetails(node: Node, text = ""): readonly string[] {
 }
 
 export class TreeRenderer {
-  public constructor(private readonly shapes: ShapeRegistry) {}
+  public constructor(
+    private readonly decorators: readonly TreeDecorator[],
+    private readonly document: Document,
+  ) {}
 
   public render(view: TreeView): string {
     const followed: boolean[] = [false];
@@ -73,10 +77,21 @@ export class TreeRenderer {
         }
         prefix += row.last ? "└── " : "├── ";
       }
+      const decorations = this.decorations(row);
+      const name = [
+        this.nodeLabel(row.shape),
+        ...decorations
+          .filter((decoration) => decoration.position === "name")
+          .map((decoration) => decoration.text),
+      ].join(" ");
       return {
         prefix,
-        name: this.nodeLabel(row.shape),
+        name,
         details: nodeDetails(row.shape, row.text).join(" "),
+        suffix: decorations
+          .filter((decoration) => decoration.position === "row-end")
+          .map((decoration) => decoration.text)
+          .join(" "),
       };
     });
     let column = 0;
@@ -86,13 +101,19 @@ export class TreeRenderer {
     return lines
       .map((line, index) => {
         if (line.details === "") {
-          return line.prefix + line.name;
+          return [
+            line.prefix + line.name,
+            line.suffix,
+          ].filter(Boolean).join(" ");
         }
         const padding =
           index === 0
             ? " "
             : " ".repeat(column - (line.prefix.length + line.name.length));
-        return line.prefix + line.name + padding + line.details;
+        return [
+          line.prefix + line.name + padding + line.details,
+          line.suffix,
+        ].filter(Boolean).join(" ");
       })
       .join("\n");
   }
@@ -120,8 +141,15 @@ export class TreeRenderer {
       node.id === ""
         ? node.elementName
         : `${node.elementName}#${quoteIfNeeded(node.id)}`;
-    const description = this.shapes.providerFor(node)?.describe(node);
-    return description === undefined ? name : `${name} (${description})`;
+    return name;
+  }
+
+  private decorations(
+    row: TreeView["rows"][number],
+  ): readonly Decoration[] {
+    return this.decorators.flatMap((decorator) =>
+      decorator.decorate(row, { document: this.document }),
+    );
   }
 }
 

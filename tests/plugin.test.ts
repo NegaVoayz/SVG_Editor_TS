@@ -7,9 +7,11 @@ import {
 } from "../src/index.js";
 import { createDefaultPluginHost } from "../src/composition/defaultPlugins.js";
 import { basicPlugin } from "../src/plugins/basic/index.js";
+import { boxLabelPlugin } from "../src/plugins/box-label/index.js";
 import { boxPlugin } from "../src/plugins/box/index.js";
 import { dirPlugin } from "../src/plugins/dir/index.js";
 import { statsPlugin } from "../src/plugins/stats/index.js";
+import { treeStarPlugin } from "../src/plugins/tree-star/index.js";
 
 describe("plugin host", () => {
   it("installs the default basic and box shape modules", () => {
@@ -17,8 +19,10 @@ describe("plugin host", () => {
     expect(host.installedIds()).toEqual([
       basicPlugin.id,
       boxPlugin.id,
+      boxLabelPlugin.id,
       statsPlugin.id,
       dirPlugin.id,
+      treeStarPlugin.id,
     ]);
     expect(host.shapes.kinds()).toEqual([
       "rect",

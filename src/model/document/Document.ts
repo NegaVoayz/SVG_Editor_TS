@@ -5,6 +5,7 @@ import { SvgReader, SvgReadError } from "../../io/SvgReader.js";
 import { SvgLoader } from "../../io/Loader.js";
 import { SvgSerializer } from "../../io/SvgSerializer.js";
 import type { Node } from "../node/index.js";
+import { PlainTextNode } from "../node/index.js";
 import type { TouchedNode } from "../store/TreeStore.js";
 import type { TreeEdit } from "../store/TreeLinks.js";
 import { TreeStore } from "../store/TreeStore.js";
@@ -137,9 +138,17 @@ export class Document {
   }
 
   public changedSincePersisted(id: Vid): boolean {
-    return (
+    if (
       this.store.versionId(id) !==
       this.store.versionIdAt(this.persistedCommit, id)
+    ) {
+      return true;
+    }
+    return this.children(id).some(
+      (child) =>
+        this.node(child) instanceof PlainTextNode &&
+        this.store.versionId(child) !==
+          this.store.versionIdAt(this.persistedCommit, child),
     );
   }
 

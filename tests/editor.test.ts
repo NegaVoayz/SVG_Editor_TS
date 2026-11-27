@@ -17,8 +17,8 @@ import {
   ScaleBy,
   AttributeCommand,
   ATTRIBUTES,
-  ShapeRegistry,
   SvgIdRef,
+  createDefaultPluginHost,
   parseColor,
 } from "../src/index.js";
 
@@ -233,7 +233,7 @@ describe("editor commands", () => {
 
   it("creates a provider-backed box with nested rect and label nodes", () => {
     const { document, editor } = editorFixture();
-    const provider = new ShapeRegistry().provider("box");
+    const provider = createDefaultPluginHost().shapes.provider("box");
     expect(provider).toBeDefined();
     if (provider === undefined) {
       return;

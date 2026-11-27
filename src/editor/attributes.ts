@@ -7,13 +7,6 @@ import { ViewBox } from "../model/values/ViewBox.js";
 import type { AttributeCommand } from "../protocol/attr/AttributeCommand.js";
 import type { CreateIntent } from "../protocol/cmd/Create.js";
 import {
-  CreateCircle,
-  CreateEllipse,
-  CreateLine,
-  CreateRect,
-  CreateText,
-} from "../protocol/cmd/Create.js";
-import {
   NegativeDimension,
   NonFiniteValue,
   type Refusal,
@@ -63,41 +56,7 @@ export function attributeText(command: AttributeCommand): string {
 }
 
 export function createDimensions(command: CreateIntent): Refusal | null {
-  const values: [string, LengthPercentage, boolean][] = [];
-  if (command instanceof CreateRect) {
-    values.push(
-      ["x", command.x, false],
-      ["y", command.y, false],
-      ["width", command.width, true],
-      ["height", command.height, true],
-    );
-  } else if (command instanceof CreateCircle) {
-    values.push(
-      ["cx", command.cx, false],
-      ["cy", command.cy, false],
-      ["r", command.radius, true],
-    );
-  } else if (command instanceof CreateEllipse) {
-    values.push(
-      ["cx", command.cx, false],
-      ["cy", command.cy, false],
-      ["rx", command.radiusX, true],
-      ["ry", command.radiusY, true],
-    );
-  } else if (command instanceof CreateLine) {
-    values.push(
-      ["x1", command.x1, false],
-      ["y1", command.y1, false],
-      ["x2", command.x2, false],
-      ["y2", command.y2, false],
-    );
-  } else if (command instanceof CreateText) {
-    values.push(
-      ["x", command.x, false],
-      ["y", command.y, false],
-    );
-  }
-  for (const [name, value, nonnegative] of values) {
+  for (const { name, value, nonnegative } of command.dimensions()) {
     if (!Number.isFinite(value.value)) {
       return new NonFiniteValue(name);
     }

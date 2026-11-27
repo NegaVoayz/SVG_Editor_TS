@@ -1,7 +1,8 @@
 import { Editor } from "../editor/Editor.js";
 import { Document } from "../model/document/Document.js";
 import { Planner } from "../planner/Planner.js";
-import { ShapeRegistry } from "../plugin/Registry.js";
+import { createDefaultPluginHost } from "../composition/defaultPlugins.js";
+import type { PluginHost } from "../plugin/PluginHost.js";
 import type { Command } from "../protocol/cmd/Command.js";
 import {
   Comment,
@@ -54,6 +55,7 @@ export interface SessionResult {
 export interface SessionOptions {
   readonly historyLimit?: number;
   readonly moveDefaultsToTransform?: boolean;
+  readonly plugins?: PluginHost;
 }
 
 interface InstructionResult {
@@ -66,6 +68,7 @@ export class Session {
   public readonly document = new Document();
   public readonly editor: Editor;
   public readonly planner: Planner;
+  public readonly pluginHost: PluginHost;
   private readonly parser: IntentParser;
   private readonly rendering: Rendering;
   private zoomFactor = 1;
@@ -74,7 +77,8 @@ export class Session {
     const configured =
       options.historyLimit ??
       Number(process.env["SVG_EDITOR_HISTORY_LIMIT"] ?? "20");
-    const shapes = new ShapeRegistry();
+    this.pluginHost = options.plugins ?? createDefaultPluginHost();
+    const shapes = this.pluginHost.shapes;
     this.editor = new Editor(
       this.document,
       Number.isInteger(configured) && configured >= 0 ? configured : 20,

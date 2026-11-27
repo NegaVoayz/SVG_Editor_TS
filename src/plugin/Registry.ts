@@ -1,4 +1,3 @@
-import { BUILTIN_PROVIDERS } from "./BuiltinProviders.js";
 import {
   isCompositeProvider,
   ProviderParseError,
@@ -10,7 +9,7 @@ import type { ShapeProvider } from "./ShapeProvider.js";
 export class ShapeRegistry {
   private readonly providers = new Map<string, ShapeProvider>();
 
-  public constructor(providers: readonly ShapeProvider[] = BUILTIN_PROVIDERS) {
+  public constructor(providers: readonly ShapeProvider[] = []) {
     for (const provider of providers) {
       this.register(provider);
     }
@@ -31,6 +30,10 @@ export class ShapeRegistry {
 
   public kinds(): readonly string[] {
     return [...this.providers.keys()];
+  }
+
+  public allProviders(): readonly ShapeProvider[] {
+    return [...this.providers.values()];
   }
 
   public providerFor(

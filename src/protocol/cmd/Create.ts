@@ -27,6 +27,14 @@ export class CreatedChild {
   ) {}
 }
 
+export class CreateDimension {
+  public constructor(
+    public readonly name: string,
+    public readonly value: LengthPercentage,
+    public readonly nonnegative: boolean,
+  ) {}
+}
+
 export abstract class CreateIntent extends Command {
   public readonly kind = Kind.Change;
 
@@ -44,8 +52,37 @@ export abstract class CreateIntent extends Command {
     return [];
   }
 
+  public dimensions(): readonly CreateDimension[] {
+    return [];
+  }
+
   public execute(context: CommandContext): Outcome {
     return context.create(this);
+  }
+}
+
+export class CreateNodeIntent extends CreateIntent {
+  public constructor(
+    id: string,
+    private readonly node: Node,
+    parent: NodeRef = new RootRef(),
+    parentNamed = false,
+    private readonly childNodes: readonly CreatedChild[] = [],
+    private readonly checkedDimensions: readonly CreateDimension[] = [],
+  ) {
+    super(id, parent, parentNamed);
+  }
+
+  public build(): Node {
+    return this.node;
+  }
+
+  public override children(): readonly CreatedChild[] {
+    return this.childNodes;
+  }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return this.checkedDimensions;
   }
 }
 
@@ -73,6 +110,15 @@ export class CreateRect extends CreateIntent {
       new PaintAttr(this.fill),
     );
   }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return [
+      new CreateDimension("x", this.x, false),
+      new CreateDimension("y", this.y, false),
+      new CreateDimension("width", this.width, true),
+      new CreateDimension("height", this.height, true),
+    ];
+  }
 }
 
 export class CreateCircle extends CreateIntent {
@@ -96,6 +142,14 @@ export class CreateCircle extends CreateIntent {
       new IdentityAttr(this.id),
       new PaintAttr(this.fill),
     );
+  }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return [
+      new CreateDimension("cx", this.cx, false),
+      new CreateDimension("cy", this.cy, false),
+      new CreateDimension("r", this.radius, true),
+    ];
   }
 }
 
@@ -123,6 +177,15 @@ export class CreateEllipse extends CreateIntent {
       new PaintAttr(this.fill),
     );
   }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return [
+      new CreateDimension("cx", this.cx, false),
+      new CreateDimension("cy", this.cy, false),
+      new CreateDimension("rx", this.radiusX, true),
+      new CreateDimension("ry", this.radiusY, true),
+    ];
+  }
 }
 
 export class CreateLine extends CreateIntent {
@@ -149,6 +212,15 @@ export class CreateLine extends CreateIntent {
       new PaintAttr(null, this.stroke),
     );
   }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return [
+      new CreateDimension("x1", this.x1, false),
+      new CreateDimension("y1", this.y1, false),
+      new CreateDimension("x2", this.x2, false),
+      new CreateDimension("y2", this.y2, false),
+    ];
+  }
 }
 
 export class CreateText extends CreateIntent {
@@ -174,6 +246,13 @@ export class CreateText extends CreateIntent {
 
   public override children(): readonly CreatedChild[] {
     return [new CreatedChild(new PlainTextNode(this.content))];
+  }
+
+  public override dimensions(): readonly CreateDimension[] {
+    return [
+      new CreateDimension("x", this.x, false),
+      new CreateDimension("y", this.y, false),
+    ];
   }
 }
 

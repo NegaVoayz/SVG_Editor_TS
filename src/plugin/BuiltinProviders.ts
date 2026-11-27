@@ -365,7 +365,7 @@ export class BoxIntent extends CreateIntent {
   }
 }
 
-export const BUILTIN_PROVIDERS: readonly ShapeProvider[] = [
+export const BASIC_PROVIDERS: readonly ShapeProvider[] = [
   new RectProvider(),
   new CircleProvider(),
   new EllipseProvider(),
@@ -373,6 +373,7 @@ export const BUILTIN_PROVIDERS: readonly ShapeProvider[] = [
   new TextProvider(),
   new GroupProvider(),
   new PolygonProvider(),
-  new BoxProvider(),
 ];
+
+export const BOX_PROVIDERS: readonly ShapeProvider[] = [new BoxProvider()];
 

@@ -31,7 +31,7 @@
 
 ## 3. 已验证边界
 
-“全部测试通过”证明 132 条已写规则。完整 SVG 支持、fuzz、性能和并发 reader
+“全部测试通过”证明 158 条已写规则。完整 SVG 支持、fuzz、性能和并发 reader
 的覆盖范围见 [Testing.md](./Testing.md) §6 与
 [Limitations.md](./Limitations.md)。
 

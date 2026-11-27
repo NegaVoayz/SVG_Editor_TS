@@ -14,9 +14,9 @@
 | W4 | Command、Attribute、Event、Refusal、View 协议 |
 | W5 | Editor、拓扑编辑、参数/Transform 策略、ShapeProvider |
 | W6 | Planner、Parser、Renderer、交互 CLI |
-| W7 | 108 条主回归；扩展与后续修复后为 132 条通过测试（`cli.test.ts` 占 79 条） |
+| W7 | 108 条主回归；扩展与后续修复后为 158 条通过测试（`cli.test.ts` 占 79 条） |
 
-当前统计为 111 个 TypeScript 源文件、10,260 个非空源码行、132 个通过测试。
+当前统计为 121 个 TypeScript 源文件、11,651 个非空源码行、158 个通过测试。
 C++ 参考目录静态统计为 83 个 `.hh/.cc` 文件（73 个产品文件 + 10 个测试文件）、
 12,677 个非空行。
 

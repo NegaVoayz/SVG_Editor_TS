@@ -235,17 +235,21 @@ function checkCommitReferences(files) {
 
 function checkTags() {
   const deliveryTag = "final";
+  const phase2Tag = "p2";
   const head = git(["rev-parse", "HEAD"], true);
   const tag = git(["rev-parse", `${deliveryTag}^{commit}`], true);
-  const matches = head.ok && tag.ok && head.output === tag.output;
+  const phase2 = git(["rev-parse", `${phase2Tag}^{commit}`], true);
+  const matches = head.ok && tag.ok && (!phase2.ok || phase2.output === head.output);
   check(
-    "Delivery tag",
+    "Delivery tags",
     matches,
     !tag.ok
       ? `${deliveryTag} is missing`
-      : matches
-        ? `${deliveryTag} points to HEAD`
-        : `${deliveryTag} resolves to ${tag.output}, not HEAD ${head.output}`,
+      : !phase2.ok
+        ? `${phase2Tag} intentionally absent; ${deliveryTag} remains the Phase 1 baseline`
+        : phase2.output === head.output
+          ? `${phase2Tag} points to HEAD`
+          : `${phase2Tag} resolves to ${phase2.output}, not HEAD ${head.output}`,
   );
 }
 
@@ -411,6 +415,8 @@ function checkCommands() {
     ]);
     npm("build");
     verified.push(["npm run build", "exit 0"]);
+    npm("verify:assembly");
+    verified.push(["npm run verify:assembly", "exit 0"]);
     check("Verification commands", true, verified.map((row) => row.join(": ")).join("; "));
   } catch (error) {
     check(

@@ -22,8 +22,8 @@
 
 | 指标 | 修复前 | 修复后 |
 | --- | ---: | ---: |
-| `instanceof` 命中行数 | 211 | 85 |
-| `instanceof` 文本出现次数 | 216 | 88 |
+| `instanceof` 命中行数 | 211 | 91 |
+| `instanceof` 文本出现次数 | 216 | 94 |
 | Editor 行数 | 1394 | 333（BR 时 253） |
 | TreeStore 行数 | 633 | 367 |
 | SvgReader 行数 | 526 | 156 |
@@ -37,7 +37,7 @@
 
 ```text
 npm run check   PASS
-npm test        9 files / 132 tests PASS
+npm test        16 files / 158 tests PASS
 npm run build   PASS
 ```
 

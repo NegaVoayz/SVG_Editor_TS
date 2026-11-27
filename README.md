@@ -10,6 +10,10 @@ contains the T1–T6 extensions (`zoom`, `opacity`, `polygon`, composite `box`,
 configurable history cap, optional transform-default move) and compile/runtime
 checks for S1–S8.
 
+Phase 2 adds a staged plugin host with shape, command, tree-decoration, and
+attribute-handler extension points. The same six plugin modules can be loaded
+from the code composition root or from `plugins.config.json`.
+
 ## Requirements
 
 - Node.js 22 or newer
@@ -23,6 +27,8 @@ npm run check
 npm test
 npm run build
 npm run cli
+npm run verify:assembly
+npm run metrics
 ```
 
 `npm run check` runs TypeScript in strict mode and ESLint with zero warnings
@@ -64,7 +70,12 @@ npm run cli
 node dist/cli/main.js 'init; create g layer; create rect box 0 0 10 10 #ff0000 in layer; tree'
 node dist/cli/main.js 'init; create polygon p 0 0 10 0 10 10 #00ff00; tree'
 node dist/cli/main.js 'init; create box n1 120 100 160 60 "Start" #4a90d9; tree'
+node dist/cli/main.js --config plugins.config.json 'init; stats; tree'
 ```
+
+See [`doc/README.md`](./doc/README.md) for the extension-point checklist,
+assembly contract, directory adapter, and dependency diagrams. Phase 2 ADRs
+are in [`docs/Phase2Decisions.md`](./docs/Phase2Decisions.md).
 
 On Windows, `npm run cli` opens the interactive prompt without an argument;
 passing a semicolon session through npm's `cmd.exe` layer can split the argument.

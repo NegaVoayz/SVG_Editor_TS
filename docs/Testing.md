@@ -1,6 +1,6 @@
 # 测试策略与覆盖说明
 
-本文对应当前实现的 9 个测试文件、132 条 Vitest 用例。测试不是按文件
+本文对应当前实现的 16 个测试文件、158 条 Vitest 用例。测试不是按文件
 数量追求覆盖率的堆积，而是把 CLI 行为、不可变模型、MVCC 历史、类型约束和
 文档 Schema 分层固定下来。
 
@@ -17,8 +17,8 @@ node docs/check_docs.mjs
 
 ```text
 npm run check   tsc --noEmit 与 eslint 成功（正常时无额外输出）
-npm test        Test Files  9 passed (9)
-                Tests  132 passed (132)
+npm test        Test Files  16 passed (16)
+                Tests  158 passed (158)
 npm run build   tsc -p tsconfig.build.json 成功
 node docs/check_docs.mjs
                 docs/Consistency.md matches current checks
@@ -34,16 +34,16 @@ node docs/check_docs.mjs
 
 | 文件 | 行 | 用例 | 守住的层 | 删除它后最容易静默的问题 |
 | --- | ---: | ---: | --- | --- |
-| `tests/cli.test.ts` | 690 | 79 | Session、Parser、Planner、Editor、Renderer 的可观察行为 | 命令路由、输出措辞、提交边界和历史窗口出现回归 |
+| `tests/cli.test.ts` | 694 | 79 | Session、Parser、Planner、Editor、Renderer 的可观察行为 | 命令路由、输出措辞、提交边界和历史窗口出现回归 |
 | `tests/editor.test.ts` | 255 | 7 | Editor 与其协作者的事务级行为 | 属性写入、cascade、group 顺序和 box 内部结构失配 |
-| `tests/hive.test.ts` | 280 | 13 | MVCC 版本链、commit、undo/redo、prune | 旧快照被污染，或 redo 尾部和 checkout 语义悄悄改变 |
-| `tests/model.test.ts` | 218 | 9 | 树链接、Loader/Reader/Writer round-trip | 节点仍在但父子顺序、id 或 SVG 文本已经损坏 |
+| `tests/hive.test.ts` | 308 | 14 | MVCC 版本链、commit、undo/redo、prune | 旧快照被污染，或 redo 尾部和 checkout 语义悄悄改变 |
+| `tests/model.test.ts` | 248 | 10 | 树链接、Loader/Reader/Writer round-trip | 节点仍在但父子顺序、id 或 SVG 文本已经损坏 |
 | `tests/node-table.test.ts` | 44 | 3 | 节点表、构造器标签和 `SVG_SCHEMA` 覆盖 | 新节点没有登记，或读写一侧漏掉整个元素 |
 | `tests/protocol.test.ts` | 71 | 2 | 协议投影与冻结的 attribute command | 树投影和不可变属性路径逐渐偏离协议 |
 | `tests/scaffold.test.ts` | 9 | 1 | 包的公开身份 | 构建入口被误改到另一个项目名称 |
 | `tests/type-safety.test.ts` | 106 | 3 | 类型系统与运行时事务守卫 | 编译期承诺退化成 `any`，或 staged 写提前泄漏 |
 | `tests/values.test.ts` | 128 | 15 | 数字、长度、颜色、ViewBox、Transform、Points | 显示精度、单位兼容和序列化拼写漂移 |
-| **合计** | **1,801** | **132** | 从值对象到 CLI 的完整链路 | 单层通过但端到端语义改变 |
+| **合计** | **2,453** | **158** | 从值对象到 CLI 的完整链路 | 单层通过但端到端语义改变 |
 
 ## 3. CLI 回归守什么
 

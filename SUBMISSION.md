@@ -21,7 +21,7 @@ node docs/check_docs.mjs
 ```text
 npm run check   exit 0，tsc 与 eslint 无错误
 npm test        Test Files  9 passed (9)
-                Tests  132 passed (132)
+                Tests  158 passed (158)
 npm run build   exit 0，TypeScript 项目构建成功
 node docs/check_docs.mjs
                 docs/Consistency.md matches current checks
@@ -84,7 +84,7 @@ coverage 或临时 SVG。包根含 TypeScript 源码、测试、锁文件、配�
 | 文档 | 内容 |
 | --- | --- |
 | [`docs/Manual.md`](./docs/Manual.md) | B 自己的完整命令、值、历史和 I/O 手册 |
-| [`docs/Testing.md`](./docs/Testing.md) | 9 个测试文件、132 条用例、类型级断言和未覆盖项 |
+| [`docs/Testing.md`](./docs/Testing.md) | 16 个测试文件、158 条用例、类型级断言和未覆盖项 |
 | [`docs/RequirementsMap.md`](./docs/RequirementsMap.md) | 可确认需求到模块、测试、文档的证据链 |
 | [`docs/Decisions.md`](./docs/Decisions.md) | 八条设计决策、约束与代价 |
 | [`docs/Demo.md`](./docs/Demo.md) | 由脚本生成的完整会话与 A/B 互通记录 |
@@ -113,8 +113,8 @@ tsconfig.json tsconfig.build.json
 eslint.config.mjs vitest.config.ts
 ```
 
-当前代码统计按 `src/**/*.ts` 非空行：111 个文件、10,260 行。
-测试统计为 9 个文件、1,801 个物理行、132 条测试。
+当前代码统计按 `src/**/*.ts` 非空行：121 个文件、11,651 行。
+测试统计为 16 个文件、2,453 个物理行、158 条测试。
 
 ## 5. 已知限制
 

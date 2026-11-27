@@ -31,7 +31,7 @@ Provider。节点表与构造器标签由 `tests/node-table.test.ts` 保持一�
 ESLint 的 `switch-exhaustiveness-check` 会在新增成员时指出遗漏。
 
 **代价。** 某些联合收窄仍需要辅助函数；同一种 SVG 标签不能由两个类重复表示。
-当前 `src/**/*.ts` 中有 85 行包含 `instanceof`，共 88 次文本出现。
+当前 `src/**/*.ts` 中有 91 行包含 `instanceof`，共 94 次文本出现。
 
 **证据。** `src/model/node/table.ts`、`src/protocol/attr/spec.ts`、
 `src/editor/shape/`、`eslint.config.mjs`。

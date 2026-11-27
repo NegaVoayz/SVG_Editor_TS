@@ -633,7 +633,9 @@ DirCommand.execute()
 指标由 [`docs/metrics/generate.mjs`](../docs/metrics/generate.mjs) 从 Git 引用
 `final` 和 `p2` 生成，结果是
 [`docs/metrics/report.md`](../docs/metrics/report.md)。行数按非空 TypeScript
-源码行统计；圈复杂度是 TypeScript AST 上的确定性决策点计数。
+源码行统计；圈复杂度是 TypeScript AST 上的确定性决策点计数。Phase 2 新增和
+修改的文件清单与职责见
+[`docs/metrics/files.md`](../docs/metrics/files.md)。
 
 | 责任域 | 文件数（前→后） | 行数（前→后） | 复杂度（前→后） | 增量 |
 | --- | ---: | ---: | ---: | ---: |

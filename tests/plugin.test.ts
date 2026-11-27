@@ -8,6 +8,7 @@ import {
 import { createDefaultPluginHost } from "../src/composition/defaultPlugins.js";
 import { basicPlugin } from "../src/plugins/basic/index.js";
 import { boxPlugin } from "../src/plugins/box/index.js";
+import { dirPlugin } from "../src/plugins/dir/index.js";
 import { statsPlugin } from "../src/plugins/stats/index.js";
 
 describe("plugin host", () => {
@@ -17,6 +18,7 @@ describe("plugin host", () => {
       basicPlugin.id,
       boxPlugin.id,
       statsPlugin.id,
+      dirPlugin.id,
     ]);
     expect(host.shapes.kinds()).toEqual([
       "rect",

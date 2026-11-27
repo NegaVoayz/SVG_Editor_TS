@@ -95,6 +95,8 @@ const before = measure(base);
 const after = measure(target);
 const baseCommit = git(["rev-parse", `${base}^{commit}`]).trim();
 const targetCommit = git(["rev-parse", `${target}^{commit}`]).trim();
+const targetLabel =
+  target === "p2" ? `\`${target}\`` : `\`${target}\` (${targetCommit})`;
 const rows = ["core", "assembly", "plugin"].map((key) => {
   const old = before[key];
   const now = after[key];
@@ -104,7 +106,7 @@ const rows = ["core", "assembly", "plugin"].map((key) => {
 const report = [
   "# Phase 2 plugin metrics",
   "",
-  `Generated from \`${base}\` (${baseCommit}) to \`${target}\` (${targetCommit}) by \`node docs/metrics/generate.mjs --write\`.`,
+  `Generated from \`${base}\` (${baseCommit}) to ${targetLabel} by \`node docs/metrics/generate.mjs --write\`.`,
   "",
   "Line counts are nonblank TypeScript source lines. Complexity is a",
   "deterministic decision-point count produced by the TypeScript compiler AST.",

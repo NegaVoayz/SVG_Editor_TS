@@ -136,7 +136,7 @@ g#status (box)  parent=svg
   fill=#00ff00
 ```
 
-注意 `set fill` 同时更新 group 与 outline，`set content` 在保存/读取后仍可编辑。
+注意 `set fill` 更新内部 outline 矩形，`set content` 在保存/读取后仍可编辑。
 `bad-rect` 已存在时，box `bad` 在事务之前被拒绝，树中没有半个 `bad`。
 
 ## 5. 历史窗口与 checkout

@@ -262,7 +262,8 @@ svg> set card content "Begin"
 box#card label updated: "Begin"
 ```
 
-`fill` 在一个事务里同时写 group 和 `card-rect`；撤销会一并恢复。
+`fill` 在一个事务里写内部矩形 `card-rect`，事件仍以组合对象 `g#card` 报告；
+撤销会恢复内部矩形的原值。
 `content` 与 `label` 都是标签文本的别名。`set card x` 被拒绝，因为组合对象
 本身是 group，不携带 x；应编辑 `card-rect` 或重新创建 box。
 

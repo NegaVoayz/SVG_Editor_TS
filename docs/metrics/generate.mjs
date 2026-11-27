@@ -93,8 +93,8 @@ function measure(ref) {
 
 const before = measure(base);
 const after = measure(target);
-const baseCommit = git(["rev-parse", base]).trim();
-const targetCommit = git(["rev-parse", target]).trim();
+const baseCommit = git(["rev-parse", `${base}^{commit}`]).trim();
+const targetCommit = git(["rev-parse", `${target}^{commit}`]).trim();
 const rows = ["core", "assembly", "plugin"].map((key) => {
   const old = before[key];
   const now = after[key];

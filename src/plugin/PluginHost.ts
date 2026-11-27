@@ -163,25 +163,46 @@ export class PluginHost {
         `error: duplicate registration: ${category}/${name}`,
       );
     };
+    const stagedShapes = new Set<string>();
     for (const shape of draft.shapes) {
-      if (this.shapeRegistry.provider(shape.kind) !== undefined) {
+      if (
+        this.shapeRegistry.provider(shape.kind) !== undefined ||
+        stagedShapes.has(shape.kind)
+      ) {
         duplicate("shapes", shape.kind);
       }
+      stagedShapes.add(shape.kind);
     }
+    const stagedCommands = new Set<string>();
     for (const command of draft.commands) {
-      if (this.commandMap.has(command.name) || reservedCommand(command.name)) {
+      if (
+        this.commandMap.has(command.name) ||
+        reservedCommand(command.name) ||
+        stagedCommands.has(command.name)
+      ) {
         duplicate("commands", command.name);
       }
+      stagedCommands.add(command.name);
     }
+    const stagedDecorators = new Set<string>();
     for (const decorator of draft.decorators) {
-      if (this.decorators.some((entry) => entry.name === decorator.name)) {
+      if (
+        this.decorators.some((entry) => entry.name === decorator.name) ||
+        stagedDecorators.has(decorator.name)
+      ) {
         duplicate("decorators", decorator.name);
       }
+      stagedDecorators.add(decorator.name);
     }
+    const stagedAttributes = new Set<string>();
     for (const handler of draft.attributes) {
-      if (this.attributeHandlers.some((entry) => entry.name === handler.name)) {
+      if (
+        this.attributeHandlers.some((entry) => entry.name === handler.name) ||
+        stagedAttributes.has(handler.name)
+      ) {
         duplicate("attributes", handler.name);
       }
+      stagedAttributes.add(handler.name);
     }
   }
 }

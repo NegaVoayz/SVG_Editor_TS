@@ -82,7 +82,9 @@ function entries(value: unknown): ConfigEntry[] | null {
     }
     if (
       record["options"] !== undefined &&
-      (record["options"] === null || typeof record["options"] !== "object")
+      (record["options"] === null ||
+        typeof record["options"] !== "object" ||
+        Array.isArray(record["options"]))
     ) {
       return null;
     }

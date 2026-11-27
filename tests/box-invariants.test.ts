@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { Session } from "../src/index.js";
+import { PluginHost, Session } from "../src/index.js";
+import { basicPlugin } from "../src/plugins/basic/index.js";
 
 describe("box read and structure invariants", () => {
   it("rejects a malformed box before replacing the current document", () => {
@@ -46,5 +47,27 @@ describe("box read and structure invariants", () => {
     );
     expect(session.document.find("b-rect")).toBeDefined();
     expect(session.document.find("b-label")).toBeDefined();
+  });
+
+  it("downgrades a marked box to an ordinary group when Box is absent", () => {
+    const host = new PluginHost();
+    host.install(basicPlugin);
+    const session = new Session({ plugins: host });
+    const path = join(
+      mkdtempSync(join(tmpdir(), "svg-editor-ts-box-downgrade-")),
+      "ordinary.svg",
+    );
+    writeFileSync(
+      path,
+      '<svg xmlns="http://www.w3.org/2000/svg"><g id="b" data-kind="box"><rect id="b-rect" width="10" height="10"/><text id="b-label"><tspan>L</tspan></text></g></svg>',
+      "utf8",
+    );
+
+    const output = session.run(`read ${path}; tree`).output;
+    expect(output).toContain("read");
+    expect(output).toContain("g#b");
+    expect(output).toContain("rect#b-rect");
+    expect(output).toContain("text#b-label");
+    expect(output).not.toContain("(box)");
   });
 });

@@ -1,6 +1,6 @@
 # 测试策略与覆盖说明
 
-本文对应当前实现的 16 个测试文件、158 条 Vitest 用例。测试不是按文件
+本文对应当前实现的 16 个测试文件、162 条 Vitest 用例。测试不是按文件
 数量追求覆盖率的堆积，而是把 CLI 行为、不可变模型、MVCC 历史、类型约束和
 文档 Schema 分层固定下来。
 
@@ -18,7 +18,7 @@ node docs/check_docs.mjs
 ```text
 npm run check   tsc --noEmit 与 eslint 成功（正常时无额外输出）
 npm test        Test Files  16 passed (16)
-                Tests  158 passed (158)
+                Tests  162 passed (162)
 npm run build   tsc -p tsconfig.build.json 成功
 node docs/check_docs.mjs
                 docs/Consistency.md matches current checks
@@ -43,7 +43,7 @@ node docs/check_docs.mjs
 | `tests/scaffold.test.ts` | 9 | 1 | 包的公开身份 | 构建入口被误改到另一个项目名称 |
 | `tests/type-safety.test.ts` | 106 | 3 | 类型系统与运行时事务守卫 | 编译期承诺退化成 `any`，或 staged 写提前泄漏 |
 | `tests/values.test.ts` | 128 | 15 | 数字、长度、颜色、ViewBox、Transform、Points | 显示精度、单位兼容和序列化拼写漂移 |
-| **合计** | **2,453** | **158** | 从值对象到 CLI 的完整链路 | 单层通过但端到端语义改变 |
+| **合计** | **2,546** | **162** | 从值对象到 CLI 的完整链路 | 单层通过但端到端语义改变 |
 
 ## 3. CLI 回归守什么
 

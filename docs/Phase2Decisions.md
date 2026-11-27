@@ -45,7 +45,9 @@ Code assembly calls `PluginHost.install`. Config assembly imports a module,
 reads its package contribution manifest, creates the same
 `PluginDefinition`, and calls the same install method. Activation uses a draft
 registry. Mismatch, activation exceptions, and duplicates discard the draft
-while preserving earlier plugins.
+while preserving earlier plugins. Duplicate checks include conflicts within
+the draft itself, so one activation cannot commit its first registration and
+fail part-way through its second.
 
 Consequences: configuration cannot bypass validation, a broken plugin does not
 prevent startup, and equivalent plugin sets produce byte-identical output.

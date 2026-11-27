@@ -66,6 +66,59 @@ describe("plugin host", () => {
     expect(host.installedIds()).toEqual([basicPlugin.id]);
   });
 
+  it("rejects duplicates inside one staged plugin without partial installs", () => {
+    const host = new PluginHost();
+    const shape = createDefaultPluginHost().shapes.provider("rect");
+    if (shape === undefined) {
+      throw new Error("missing basic provider");
+    }
+    const duplicateShape: PluginDefinition = {
+      id: "test.duplicate-shape",
+      contributes: {
+        ...emptyContributions(),
+        shapes: [shape.kind, shape.kind],
+      },
+      activate(context) {
+        context.registerShape(shape);
+        context.registerShape(shape);
+      },
+    };
+
+    expect(() => {
+      host.install(duplicateShape);
+    }).toThrow("error: duplicate registration: shapes/rect");
+    expect(host.shapes.kinds()).toEqual([]);
+    expect(host.installedIds()).toEqual([]);
+  });
+
+  it("rejects duplicate command names before committing the staged plugin", () => {
+    const host = new PluginHost();
+    const command = {
+      name: "audit-command",
+      help: "audit",
+      execute(): string {
+        return "";
+      },
+    };
+    const duplicateCommand: PluginDefinition = {
+      id: "test.duplicate-command",
+      contributes: {
+        ...emptyContributions(),
+        commands: [command.name, command.name],
+      },
+      activate(context) {
+        context.registerCommand(command);
+        context.registerCommand(command);
+      },
+    };
+
+    expect(() => {
+      host.install(duplicateCommand);
+    }).toThrow("error: duplicate registration: commands/audit-command");
+    expect(host.commands()).toEqual([]);
+    expect(host.installedIds()).toEqual([]);
+  });
+
   it("rolls back a plugin that throws during activation", () => {
     const host = new PluginHost();
     const broken: PluginDefinition = {

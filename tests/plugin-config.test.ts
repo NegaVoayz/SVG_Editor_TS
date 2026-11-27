@@ -148,4 +148,21 @@ describe("plugin config loader", () => {
     expect(loaded.host.shapes.provider("rect")).toBeDefined();
     expect(loaded.host.shapes.provider("box")).toBeDefined();
   });
+
+  it("rejects an array where plugin options require an object", async () => {
+    const root = mkdtempSync(join(tmpdir(), "svg-editor-ts-config-"));
+    const basic = packageFor(
+      root,
+      "basic",
+      { shapes: ["rect"] },
+      'export default { id: "test.basic", activate(context) { context.registerShape({ kind: "rect", create() { throw new Error("unused"); } }); } };',
+    );
+    const loaded = await loadPluginConfig(
+      config(root, [{ module: basic.module, options: [] }]),
+    );
+    expect(loaded.usedDefault).toBe(true);
+    expect(loaded.diagnostics).toEqual(["error: invalid plugin config"]);
+    expect(loaded.host.shapes.provider("rect")).toBeDefined();
+    expect(loaded.host.shapes.provider("box")).toBeDefined();
+  });
 });

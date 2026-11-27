@@ -37,7 +37,7 @@
 
 ```text
 npm run check   PASS
-npm test        16 files / 158 tests PASS
+npm test        16 files / 162 tests PASS
 npm run build   PASS
 ```
 

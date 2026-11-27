@@ -113,8 +113,8 @@ const report = [
   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
   ...rows,
   "",
-  "No `p2` tag is created for this delivery. The report therefore compares",
-  "`final` with the current HEAD commit.",
+  "The target values describe the selected target ref. For the delivery report",
+  "they are generated from `final` to the `p2` tag.",
   "",
 ].join("\n");
 

@@ -42,6 +42,7 @@ export type SaveStatus =
 export class Document {
   private readonly store = new TreeStore();
   private info = new DocumentInfo();
+  private persistedCommit: CommitId = 0;
 
   public root(): Vid {
     return this.store.root();
@@ -123,6 +124,25 @@ export class Document {
     return this.store.commitId();
   }
 
+  public persistedVersion(): CommitId {
+    return this.persistedCommit;
+  }
+
+  public currentVersionId(id: Vid): CommitId | undefined {
+    return this.store.versionId(id);
+  }
+
+  public hasPreviousVersion(id: Vid): boolean {
+    return this.store.hasPreviousVersion(id);
+  }
+
+  public changedSincePersisted(id: Vid): boolean {
+    return (
+      this.store.versionId(id) !==
+      this.store.versionIdAt(this.persistedCommit, id)
+    );
+  }
+
   public baselineCommit(): CommitId {
     return this.store.baselineCommit();
   }
@@ -145,11 +165,15 @@ export class Document {
   ): void {
     this.store.reset(width, height);
     this.info = new DocumentInfo("", true);
+    this.persistedCommit = this.store.commitId();
   }
 
   public clearHistory(io = false): void {
     this.store.clearHistory();
     this.info = this.info.withIoBarrier(io);
+    if (io) {
+      this.persistedCommit = this.store.commitId();
+    }
   }
 
   public open(path: string): OpenStatus {
@@ -177,6 +201,7 @@ export class Document {
 
     const loaded = new SvgLoader().load(this.store, parsed);
     this.info = new DocumentInfo(path, true);
+    this.persistedCommit = this.store.commitId();
     return {
       ok: true,
       path,
@@ -205,6 +230,7 @@ export class Document {
       return { ok: false, reason: "cannot-write-file", path: target };
     }
     this.clearHistory(true);
+    this.persistedCommit = this.store.commitId();
     return { ok: true, path: target, elements: this.elementCount() };
   }
 }

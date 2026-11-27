@@ -1,5 +1,5 @@
 import type { CommitId, HiveState, Vid } from "./hiveState.js";
-import { visibleValue } from "./hiveState.js";
+import { visibleValue, visibleVersion } from "./hiveState.js";
 
 export class Snapshot<T> {
   public constructor(
@@ -13,6 +13,27 @@ export class Snapshot<T> {
 
   public contains(vid: Vid): boolean {
     return this.valid() && this.find(vid) !== undefined;
+  }
+
+  public versionId(vid: Vid): CommitId | undefined {
+    return this.valid()
+      ? visibleVersion(this.state, vid, this.commitId)?.createdAt
+      : undefined;
+  }
+
+  public hasPreviousVersion(vid: Vid): boolean {
+    if (!this.valid()) {
+      return false;
+    }
+    const current = visibleVersion(this.state, vid, this.commitId);
+    if (current === undefined || current.createdAt <= this.state.historyFloor) {
+      return false;
+    }
+    return (this.state.rows.get(vid) ?? []).some(
+      (version) =>
+        version.createdAt >= this.state.historyFloor &&
+        version.createdAt < current.createdAt,
+    );
   }
 
   public at(vid: Vid): T {

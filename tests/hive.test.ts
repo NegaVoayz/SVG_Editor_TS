@@ -40,6 +40,34 @@ describe("MVCC hive", () => {
     expect(hive.diffs(2)[0]?.kind).toBe("update");
   });
 
+  it("exposes row version ids and retained predecessor checks", () => {
+    const hive = new Hive<number>();
+    const create = hive.beginTransaction();
+    const id = create.emplace(1);
+    const inserted = create.commit();
+
+    expect(inserted.versionId(id)).toBe(1);
+    expect(inserted.hasPreviousVersion(id)).toBe(false);
+
+    const update = hive.beginTransaction();
+    update.replace(id, 2);
+    const updated = update.commit();
+    expect(updated.versionId(id)).toBe(2);
+    expect(updated.hasPreviousVersion(id)).toBe(true);
+    expect(inserted.versionId(id)).toBe(1);
+    expect(inserted.hasPreviousVersion(id)).toBe(false);
+
+    expect(hive.undo()).toBe(true);
+    expect(hive.head().versionId(id)).toBe(1);
+    expect(hive.head().hasPreviousVersion(id)).toBe(false);
+    expect(hive.redo()).toBe(true);
+    expect(hive.head().hasPreviousVersion(id)).toBe(true);
+
+    hive.clearHistory();
+    expect(hive.head().versionId(id)).toBe(2);
+    expect(hive.head().hasPreviousVersion(id)).toBe(false);
+  });
+
   it("records erasure and restores it through undo and redo", () => {
     const hive = new Hive<number>();
     const create = hive.beginTransaction();

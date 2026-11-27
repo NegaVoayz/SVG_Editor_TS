@@ -23,6 +23,7 @@ export interface CommitRecord<T> {
 
 export interface HiveState<T> {
   valid: boolean;
+  historyFloor: CommitId;
   readonly rows: Map<Vid, VersionRecord<T>[]>;
   readonly commits: Map<CommitId, CommitRecord<T>>;
   order: CommitId[];

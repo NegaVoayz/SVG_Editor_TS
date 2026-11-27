@@ -86,6 +86,36 @@ describe("tree model", () => {
     expect(document.parent(outer)).toBe(root);
     expect(document.parent(inner)).toBe(outer);
   });
+
+  it("compares row versions with the persisted baseline", () => {
+    const document = new Document();
+    document.reset();
+    const root = document.root();
+    expect(document.changedSincePersisted(root)).toBe(false);
+
+    const create = document.transaction();
+    const shape = create.appendChild(root, new Group());
+    create.commit();
+    expect(document.changedSincePersisted(shape)).toBe(true);
+
+    document.undo();
+    expect(document.changedSincePersisted(shape)).toBe(false);
+    document.redo();
+    expect(document.changedSincePersisted(shape)).toBe(true);
+
+    const output = join(
+      mkdtempSync(join(tmpdir(), "svg-editor-ts-version-")),
+      "saved.svg",
+    );
+    expect(document.save(output).ok).toBe(true);
+    expect(document.changedSincePersisted(shape)).toBe(false);
+
+    const update = document.transaction();
+    update.update(shape, new Group());
+    update.commit();
+    expect(document.changedSincePersisted(shape)).toBe(true);
+    expect(document.hasPreviousVersion(shape)).toBe(true);
+  });
 });
 
 describe("SVG I/O", () => {

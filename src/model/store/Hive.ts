@@ -17,6 +17,7 @@ const EMPTY_COMMIT = 0;
 function freshState<T>(): HiveState<T> {
   return {
     valid: true,
+    historyFloor: EMPTY_COMMIT,
     rows: new Map(),
     commits: new Map(),
     order: [],
@@ -157,6 +158,10 @@ export class Hive<T> {
       }
     }
     this.state.order = this.state.order.filter((id) => id >= firstRetained);
+    this.state.historyFloor = Math.max(
+      this.state.historyFloor,
+      firstRetained,
+    );
     this.historyFloorCleared = false;
   }
 
@@ -176,6 +181,7 @@ export class Hive<T> {
       touchedValues: current.touchedValues,
     });
     this.state.order = [this.checkoutCommit];
+    this.state.historyFloor = this.checkoutCommit;
     this.historyFloorCleared = true;
   }
 

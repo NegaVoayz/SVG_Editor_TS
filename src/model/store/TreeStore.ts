@@ -144,6 +144,18 @@ export class TreeStore implements TreeReadView {
     return this.view?.commitId ?? 0;
   }
 
+  public versionId(id: Vid): CommitId | undefined {
+    return this.view?.versionId(id);
+  }
+
+  public versionIdAt(commit: CommitId, id: Vid): CommitId | undefined {
+    return this.hive.snapshot(commit)?.versionId(id);
+  }
+
+  public hasPreviousVersion(id: Vid): boolean {
+    return this.view?.hasPreviousVersion(id) ?? false;
+  }
+
   public baselineCommit(): CommitId {
     return this.checkouts[0] ?? 0;
   }
